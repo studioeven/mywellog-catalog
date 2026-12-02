@@ -48,6 +48,11 @@ export const mergeAreas = (ids: string[]) => [...new Set(ids.map(mergedArea))];
 
 export const areaLabel = (id: string) => AREAS.find((a) => a.id === mergedArea(id))?.label ?? id;
 
+// 영양소 필수 기능 문구. 예: 아연·비타민 C·D·셀렌 '정상적인 면역기능에 필요', 비타민 A·나이아신 '피부와 점막을 형성하고 기능을 유지하는데 필요',
+// 칼슘 '뼈와 치아 형성에 필요', 비타민 E·C·셀렌 '유해산소로부터 세포를 보호하는데 필요'
+const NUTRIENT_CLAIM = /정상적인 면역 ?기능에 필요|피부와 점막을 (형성하고 )?(기능을 )?유지하는 ?데 필요|뼈와 치아 형성에 필요|유해산소로부터 세포를 보호하는 ?데 필요/g;
+const STRIPPED = new Set(["immune", "skin", "dental", "antioxidant"]);
+
 // 뼈·관절을 직접 말하는 문구. 이것 없이 '골다공증' 경로로만 들어온 제품은 이름이 멀티비타민이면 뺀다.
 const BONE_DIRECT = /뼈 ?건강|골밀도|관절|연골|근력|근육 ?(량|건강|기능 개선)/;
 // 비타민 A·C 없이 B군·미네랄만 넣은 멀티비타민이 MULTI_MARK를 피해 들어오는 것을 막는다(2026-12-02 전체 점검, 19개).
@@ -61,7 +66,9 @@ export function classifyAreas(functionality: string | null, name?: string | null
   if (!functionality) return [];
   // 원문에 줄바꿈 없는 공백(NBSP) 등이 섞여 있어 공백 문자를 모두 일반 공백 하나로 맞춘 뒤 매칭한다(2026-12-02 전체 데이터 점검).
   const text = functionality.replace(/\s+/g, " ");
-  const ids = AREAS.filter((a) => a.match.test(text)).map((a) => a.id);
+  // 비타민·무기질 고시 문구(영양소 필수 기능)는 면역·피부·치아·항산화 분야의 근거로 쓰지 않는다. 뼈·관절과 같은 원칙(2026-12-02).
+  const plain = text.replace(NUTRIENT_CLAIM, " ");
+  const ids = AREAS.filter((a) => a.match.test(STRIPPED.has(a.id) ? plain : text)).map((a) => a.id);
   if (name && isMultiName(name) && !BONE_DIRECT.test(text)) return ids.filter((id) => id !== "bone");
   return ids;
 }
