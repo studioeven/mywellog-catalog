@@ -26,3 +26,11 @@ test("B군만 더한 칼슘·마그네슘 제품(골다공증 문구)은 뼈·�
   const t = "에너지 생성에 필요, 신경과 근육 기능 유지에 필요, 뼈와 치아 형성에 필요, 골다공증발생 위험 감소에 도움을 줌";
   assert.ok(classifyAreas(t).includes("bone"));
 });
+test("이름이 멀티비타민이면 골다공증 경로로는 뼈·관절 아님", () => {
+  const t = "에너지 생성에 필요, 신경과 근육 기능 유지에 필요, 뼈와 치아 형성에 필요, 골다공증발생 위험 감소에 도움을 줌";
+  assert.ok(!classifyAreas(t, "올인원멀티비타민").includes("bone"));
+  assert.ok(classifyAreas(t, "마그네슘 B6").includes("bone"));
+});
+test("이름이 멀티여도 관절 기능성을 직접 말하면 뼈·관절", () => {
+  assert.ok(classifyAreas("관절 및 연골 건강에 도움을 줄 수 있음", "멀티 관절케어").includes("bone"));
+});
