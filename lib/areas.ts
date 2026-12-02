@@ -38,7 +38,7 @@ export const AREAS: Area[] = [
   { id: "nose", label: "코·과민 반응", short: "코", match: /코 상태|코상태|과민 ?반응/ },
   { id: "growth", label: "어린이 성장", short: "성장", match: /키 성장|어린이 성장|성장기/ },
   // 영양소 기능성 고시 문구에만 쓰이는 표현으로 잡는다. '필요·형성·정상적인' 같은 일반어는 다른 원료 문구에도 걸려 뺐다(2026-12-02 리뷰).
-  { id: "nutrient", label: "비타민·무기질", short: "비타민", match: /에너지 ?(생성|이용|대사)|세포분열|시각 적응|결합조직|호모시스테인|칼슘과 인이|뼈와 치아 형성|뼈 형성에 필요|뼈의 형성과 유지에 필요|신경과 근육 기능|혈액 ?응고|철의 (흡수|운반)|엽산 대사|효소의 활성|갑상선 호르몬|혈액 ?생성|신경관|세포를 보호하는데 필요|대사에 관여/ },
+  { id: "nutrient", label: "비타민·무기질", short: "비타민", match: /에너지 ?(생성|이용|대사)|세포 ?분열|시각 적응|결합조직|호모시스테인|칼슘과 인이|뼈와 치아 형성|뼈 형성에 필요|뼈의 형성과 유지에 필요|신경과 근육 기능|혈액 ?응고|철의 (흡수|운반)|엽산 대사|효소의 활성|갑상선 호르몬|혈액 ?생성|신경관|세포를 보호하는 ?데 필요|전해질 균형|대사에 관여/ },
 ];
 
 // 예전 카탈로그의 분야 id를 합친 분야로 옮긴다(피로→간·피로)
@@ -50,5 +50,7 @@ export const areaLabel = (id: string) => AREAS.find((a) => a.id === mergedArea(i
 
 export function classifyAreas(functionality: string | null): string[] {
   if (!functionality) return [];
-  return AREAS.filter((a) => a.match.test(functionality)).map((a) => a.id);
+  // 원문에 줄바꿈 없는 공백(NBSP) 등이 섞여 있어 공백 문자를 모두 일반 공백 하나로 맞춘 뒤 매칭한다(2026-12-02 전체 데이터 점검).
+  const text = functionality.replace(/\s+/g, " ");
+  return AREAS.filter((a) => a.match.test(text)).map((a) => a.id);
 }
