@@ -1,0 +1,28 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { classifyAreas } from "./areas.ts";
+
+// 2026-12-02 전체 데이터(42,125개) 점검에서 나온 사례
+test("칼륨 '전해질 균형' 문구는 비타민·무기질", () => {
+  assert.ok(classifyAreas("체내 물과 전해질 균형에 필요").includes("nutrient"));
+});
+test("줄바꿈 없는 공백(NBSP)이 섞인 문구도 매칭", () => {
+  assert.ok(classifyAreas("유해산소로부터 세포를 보호하는데 필요").includes("nutrient"));
+});
+test("'세포 분열'처럼 띄어 쓴 표기도 비타민·무기질", () => {
+  assert.ok(classifyAreas("정상적인 세포 분열에 필요").includes("nutrient"));
+});
+test("멀티비타민은 골다공증 문구가 있어도 뼈·관절 아님", () => {
+  const t = "어두운 곳에서 시각 적응을 위해 필요, 뼈의 형성과 유지에 필요, 골다공증발생 위험 감소에 도움을 줌, 뼈와 치아 형성에 필요";
+  assert.ok(!classifyAreas(t).includes("bone"));
+});
+test("골다공증 문구가 있는 칼슘 제품은 뼈·관절", () => {
+  assert.ok(classifyAreas("뼈와 치아 형성에 필요, 골다공증발생 위험 감소에 도움을 줌").includes("bone"));
+});
+test("일반어 '필요'만으로는 비타민·무기질 아님", () => {
+  assert.ok(!classifyAreas("간 건강에 필요함").includes("nutrient"));
+});
+test("B군만 더한 칼슘·마그네슘 제품(골다공증 문구)은 뼈·관절", () => {
+  const t = "에너지 생성에 필요, 신경과 근육 기능 유지에 필요, 뼈와 치아 형성에 필요, 골다공증발생 위험 감소에 도움을 줌";
+  assert.ok(classifyAreas(t).includes("bone"));
+});
