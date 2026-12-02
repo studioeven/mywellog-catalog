@@ -48,9 +48,16 @@ export const mergeAreas = (ids: string[]) => [...new Set(ids.map(mergedArea))];
 
 export const areaLabel = (id: string) => AREAS.find((a) => a.id === mergedArea(id))?.label ?? id;
 
-export function classifyAreas(functionality: string | null): string[] {
+// 뼈·관절을 직접 말하는 문구. 이것 없이 '골다공증' 경로로만 들어온 제품은 이름이 멀티비타민이면 뺀다.
+const BONE_DIRECT = /뼈 ?건강|골밀도|관절|연골|근력|근육 ?(량|건강|기능 개선)/;
+// 비타민 A·C 없이 B군·미네랄만 넣은 멀티비타민이 MULTI_MARK를 피해 들어오는 것을 막는다(2026-12-02 전체 점검, 19개).
+const MULTI_NAME = /멀티|종합|올인원|multi/i;
+
+export function classifyAreas(functionality: string | null, name?: string | null): string[] {
   if (!functionality) return [];
   // 원문에 줄바꿈 없는 공백(NBSP) 등이 섞여 있어 공백 문자를 모두 일반 공백 하나로 맞춘 뒤 매칭한다(2026-12-02 전체 데이터 점검).
   const text = functionality.replace(/\s+/g, " ");
-  return AREAS.filter((a) => a.match.test(text)).map((a) => a.id);
+  const ids = AREAS.filter((a) => a.match.test(text)).map((a) => a.id);
+  if (name && MULTI_NAME.test(name) && !BONE_DIRECT.test(text)) return ids.filter((id) => id !== "bone");
+  return ids;
 }
