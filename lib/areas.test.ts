@@ -51,3 +51,8 @@ test("개별 기능성 문구는 그대로 면역·피부·치아·항산화", (
   assert.ok(classifyAreas("충치 발생 위험 감소에 도움을 줌").includes("dental"));
   assert.ok(classifyAreas("항산화에 도움을 줄 수 있음").includes("antioxidant"));
 });
+test("'항산화 작용을 하여 …' 영양소 문구와 원문 오타 변형도 영양소 문구로 본다", () => {
+  const t = "항산화 작용을 하여 유해산소로부터 세포를 보호하는데 필요, 뼈와치아형성에필요, 피부와 점막을 형선하고 기능을 유지하는데 필요, 정상적인 면역기능 필요";
+  const a = classifyAreas(t);
+  for (const id of ["immune", "skin", "dental", "antioxidant"]) assert.ok(!a.includes(id), id);
+});
