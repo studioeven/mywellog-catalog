@@ -22,3 +22,7 @@ test("골다공증 문구가 있는 칼슘 제품은 뼈·관절", () => {
 test("일반어 '필요'만으로는 비타민·무기질 아님", () => {
   assert.ok(!classifyAreas("간 건강에 필요함").includes("nutrient"));
 });
+test("B군만 더한 칼슘·마그네슘 제품(골다공증 문구)은 뼈·관절", () => {
+  const t = "에너지 생성에 필요, 신경과 근육 기능 유지에 필요, 뼈와 치아 형성에 필요, 골다공증발생 위험 감소에 도움을 줌";
+  assert.ok(classifyAreas(t).includes("bone"));
+});

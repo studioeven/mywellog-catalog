@@ -4,7 +4,7 @@
 export interface Area { id: string; label: string; short: string; match: RegExp } // short: 바로가기 칸에 한 줄로 들어가는 이름(5자 이내)
 
 // 멀티비타민에만 함께 나오는 영양소 문구(비타민 A·C·B군). 아연(세포분열)은 칼슘·마그네슘 제품에도 들어 있어 넣지 않는다. 칼슘·마그네슘·비타민 D 제품에는 없다.
-const MULTI_MARK = "시각 적응|결합조직|호모시스테인|에너지 ?생성|에너지 대사";
+const MULTI_MARK = "시각 적응|결합조직"; // 비타민 A·C 문구. B군만 더한 칼슘·마그네슘 제품은 멀티비타민으로 보지 않는다(2026-12-02 전체 점검)
 const CAMG_MARK = "뼈와 치아 형성|신경과 근육 기능"; // 칼슘·마그네슘 고시 문구
 
 export const AREAS: Area[] = [
